@@ -1,0 +1,36 @@
+# Duo connection and layout update — build 22
+
+The native app retains its existing Pod protocol and Keychain enrollment while adopting the system's fold geometry. The outer display shows one scrolling workspace. A fully open inner display separates the night plan from temperature controls, or recording context from sleep charts. Portrait arrangements stack the panes; landscape arrangements place them side by side. Partial folds add a bedside clock to the night-plan pane and keep each pane independently scrollable.
+
+`DuoWorkspaceLayout` uses `ArrangementView` and `reservedRegions(kind: .division)` on iOS 27.1+. It does not guess posture from screen dimensions or choose layouts at arbitrary hinge angles. On compact layouts and older OS versions, the full interface remains in a single scroll view. Accessibility text sizes use that single column on the flat display; system division regions still separate partially folded panes. Selection, temperature, timeline preview, and camera state remain with their existing parent views.
+
+## Connection and recordings
+
+- Explicit enrollment offers `http://sleepypod.local:3000`. Discovery probes stable hostnames without replacing them with a DHCP address.
+- A saved endpoint retains its scheme and port. Discovery never copies a credential to a new IP/origin.
+- The Sleep screen initially selects the active recording side in solo mode and explains where combined readings are stored. Earlier records remain available under their original side.
+- A network outage still requires the Pod and iPhone to return to the same reachable network. This change does not promise connectivity while either is powered off or isolated.
+
+## Validation
+
+- 26 focused native unit tests passed: connection enrollment/recovery, origin isolation, and current-sleeper context.
+- Three simulator UI tests passed: sleep-record editing and raw files; dial and button behavior; selected side and target preservation across portrait/landscape rotation.
+- Simulator build-for-testing passed on the dedicated iOS 27.3 iPhone Duo simulator.
+- Signed Release archive succeeded for version 0.4.2, build 22, including the Watch app and widget extension.
+- Demo screenshots below cover outer controls, inner landscape controls, inner portrait Sleep/Stage, and the simulator's partial-fold preset. The exact numeric angle of that preset was not exposed by Device Hub; separate physical 45° and 90° checks remain required.
+- Physical iPhone installation, local-network recovery, widget interaction, and VoiceOver acceptance remain pending the owner's return.
+
+## Demo evidence
+
+![Outer display](qa/duo-2026-12-01/outer-controls.png)
+![Inner landscape](qa/duo-2026-12-01/inner-landscape-controls.png)
+![Partial fold](qa/duo-2026-12-01/partial-fold-controls.png)
+![Inner portrait sleep](qa/duo-2026-12-01/inner-portrait-sleep.png)
+![Inner portrait stage](qa/duo-2026-12-01/inner-portrait-stage.png)
+
+## Apple references
+
+- [iPhone Duo announcement](https://www.apple.com/newsroom/2026/09/apple-unveils-iphone-duo/)
+- [Designing for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)
+- [Preparing your app for iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo)
+- [Adaptive layouts](https://developer.apple.com/videos/play/tech-talks/111464/)

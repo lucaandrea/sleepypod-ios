@@ -179,12 +179,13 @@ final class PodDiscovery {
             var attempted = Set<String>()
             // Probe the fallback and each Bonjour result independently. A stale
             // advertisement cannot hold up a reachable candidate.
-            candidates.append(Task {
-                if let ip = await resolveHostname("eight-pod.local"),
-                   let snapshot = await probe(ip, backend: backend), !Task.isCancelled {
-                    ready.append((ip, "sleepypod", snapshot))
-                }
-            })
+            for hostname in ["sleepypod.local", "eight-pod.local"] {
+                candidates.append(Task {
+                    if let snapshot = await probe(hostname, backend: backend), !Task.isCancelled {
+                        ready.append((hostname, "sleepypod", snapshot))
+                    }
+                })
+            }
             let deadline = ContinuousClock.now + .seconds(10)
             while ContinuousClock.now < deadline {
                 guard !Task.isCancelled, connectionGeneration == generation,
@@ -220,7 +221,7 @@ final class PodDiscovery {
     }
 
     private func probe(_ ip: String, backend: APIBackend) async -> DeviceStatus? {
-        guard !Task.isCancelled, let url = URL(string: "http://\(ip):3000") else { return nil }
+        guard !Task.isCancelled, let url = Self.probeEndpoint(host: ip, saved: OwnerConnection.endpoint) else { return nil }
         let client: SleepypodProtocol
         switch backend {
         case .sleepypodCore: client = SleepypodCoreClient(baseURL: url)
@@ -228,6 +229,14 @@ final class PodDiscovery {
         case .demo: return nil
         }
         return try? await client.getDeviceStatus()
+    }
+
+    /// Keep the enrolled hostname, scheme and port; never transfer its key to a discovered IP.
+    static func probeEndpoint(host: String, saved: URL?) -> URL? {
+        if let saved, saved.host == host { return saved }
+        var address = URLComponents()
+        address.scheme = "http"; address.host = host; address.port = 3000
+        return address.url
     }
 
     /// Resolve a .local hostname to an IP via NWConnection.

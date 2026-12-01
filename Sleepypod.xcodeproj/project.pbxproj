@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D00120261201000000000002 /* DuoWorkspaceLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D00120261201000000000001 /* DuoWorkspaceLayout.swift */; };
 		0042404F22A90DDD2BA88861 /* HealthExportSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 705D0117440B2AE8A280EC93 /* HealthExportSource.swift */; };
 		00CE06174BC3CCB7DDC22634 /* system-scheduler-fixture.json in Resources */ = {isa = PBXBuildFile; fileRef = 6F8B29AFD98BCD333E6E7FA1 /* system-scheduler-fixture.json */; };
 		00F44793F97313509F4C9400 /* APIEndpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BBB2DEABE79587F398DEB17 /* APIEndpoint.swift */; };
@@ -1433,6 +1434,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		D00120261201000000000001 /* DuoWorkspaceLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuoWorkspaceLayout.swift; sourceTree = "<group>"; };
 		00032A1688C27E11B0BF64CC /* ScheduleScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleScreen.swift; sourceTree = "<group>"; };
 		0007CE8EA9D4595D34D64E38 /* BiometricBacktestJobs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricBacktestJobs.swift; sourceTree = "<group>"; };
 		000D3A41033F131648229FE9 /* ControllerUpdatesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControllerUpdatesScreen.swift; sourceTree = "<group>"; };
@@ -4172,6 +4174,7 @@
 			isa = PBXGroup;
 			children = (
 				4F78EBB8DC50BE5F4FAAFA70 /* BedWidgetLifecycle.swift */,
+				D00120261201000000000001 /* DuoWorkspaceLayout.swift */,
 				FC8B0075B7423B33F9FFD15A /* ConnectionRecoveryPreview.swift */,
 				926C00E590B52F56707119E3 /* DebugRoute.swift */,
 				3395E1B8972851D74677489D /* DesignSystem.swift */,
@@ -5999,6 +6002,7 @@
 				9B69C598E1511C5B2D07D640 /* TargetResponseWorkspace.swift in Sources */,
 				61223F858260C7EB346D5602 /* TempBackdrop.swift in Sources */,
 				23CF6D0AAB52344B3D8BD345 /* TempControlsView.swift in Sources */,
+				D00120261201000000000002 /* DuoWorkspaceLayout.swift in Sources */,
 				F5144B5FD15C90C6F0B6F42F /* TempScreen.swift in Sources */,
 				A01C7DDADC44DA3DCF50D894 /* TempSliderView.swift in Sources */,
 				3A2577F0D2E4A4016C79CE92 /* TempStepperView.swift in Sources */,
@@ -6128,7 +6132,7 @@
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Compare your sleep history with bed data. You can separately choose workouts, activity and earlier wrist temperature as private context. Cloud sharing requires your explicit consent.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "sleepypod connects to your sleep pod on the local network to control temperature, view sensor data, and track sleep.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -6198,7 +6202,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 22;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -6262,7 +6266,7 @@
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Compare your sleep history with bed data. You can separately choose workouts, activity and earlier wrist temperature as private context. Cloud sharing requires your explicit consent.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "sleepypod connects to your sleep pod on the local network to control temperature, view sensor data, and track sleep.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -6411,7 +6415,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 22;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;

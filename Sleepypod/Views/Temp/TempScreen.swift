@@ -173,46 +173,44 @@ struct TempScreen: View {
         }.padding(.horizontal, 16).padding(.vertical, 8)
     }
 
-    /// Dial or Night & Dawn stepper, with the side switcher above and today's context below.
+    /// Keep live controls and the saved night plan visible in separate fold-aware panes.
     private var centeredControl: some View {
-        ScrollView {
-            VStack(spacing: 0) {
+        DuoWorkspaceLayout {
+            VStack(spacing: 16) {
                 TemperatureNoticesView()
-                TonightOverview().padding(.bottom, 16)
                 SideSelectorView()
                 if profile.tempControl == .stepper {
-                    TempStepperView(store: nightPhases, tab: $stepperTab).padding(.top, 20)
-                    TempControlsView(powerOnly: true).padding(.top, 20)
+                    TempStepperView(store: nightPhases, tab: $stepperTab)
+                    TempControlsView(powerOnly: true)
                 } else {
-                    TemperatureDialView().padding(.top, 28)
-                    TempControlsView().padding(.top, 14)
+                    TemperatureDialView().padding(.top, 12)
+                    TempControlsView()
                 }
-                TemperatureOwnershipView().padding(.top, 24)
-                environmentLine.padding(.top, 20)
-                if APIBackend.current != .freeSleep { NextAlarmCard(side: settingsManager.contextSide(selected: deviceManager.selectedSide.primarySide)).padding(.top, 20) }
-                VStack(spacing: 12) {
-                    if let curveError {
-                        Text(curveError).font(.footnote).foregroundStyle(Theme.amber)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    if let curve = activeCurve {
-                        if let session = curve.session {
-                            RunOnceActiveBanner(session: session, onCancel: stopCurve, compact: true)
-                        } else {
-                            tonightCard(curve)
-                        }
-                    }
-                }
-                .padding(.top, 24)
+                TemperatureOwnershipView().padding(.top, 8)
+                environmentLine
+            }
+        } context: {
+            VStack(spacing: 20) {
+                TonightOverview()
                 if APIBackend.current != .freeSleep {
-                    TemperatureContextCards(side: settingsManager.contextSide(selected: deviceManager.selectedSide.primarySide)).padding(.top, 20)
+                    NextAlarmCard(side: settingsManager.contextSide(selected: deviceManager.selectedSide.primarySide))
+                }
+                if let curveError {
+                    Text(curveError).font(.footnote).foregroundStyle(Theme.amber)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if let curve = activeCurve {
+                    if let session = curve.session {
+                        RunOnceActiveBanner(session: session, onCancel: stopCurve, compact: true)
+                    } else {
+                        tonightCard(curve)
+                    }
+                }
+                if APIBackend.current != .freeSleep {
+                    TemperatureContextCards(side: settingsManager.contextSide(selected: deviceManager.selectedSide.primarySide))
                 }
             }
-            .padding(.horizontal, profile.tempControl == .stepper ? 16 : 20)
-            .padding(.top, 16)
-            .padding(.bottom, 24)
-        }
-        .refreshable {
+        } refresh: {
             await deviceManager.fetchStatus()
             await fetchActiveCurve()
             if profile.tempControl == .stepper { await nightPhases.load([.left, .right]) }

@@ -47,6 +47,16 @@ final class OwnerConnectionTests: XCTestCase {
         XCTAssertEqual(OwnerConnection.streamRequest(for: stream, token: testKey).value(forHTTPHeaderField: "Authorization"), "Bearer " + testKey)
         XCTAssertNil(OwnerConnection.streamRequest(for: URL(string: "wss://another.invalid")!, token: testKey).value(forHTTPHeaderField: "Authorization"))
     }
+    func testDiscoveryKeepsEnrolledHostnameAndDoesNotGrantItsKeyToResolvedAddresses() {
+        let saved = URL(string: "https://sleepypod.local:8443")!
+        UserDefaults.standard.set(saved.absoluteString, forKey: "podURL")
+        XCTAssertEqual(PodDiscovery.probeEndpoint(host: "sleepypod.local", saved: saved), saved)
+        let candidate = PodDiscovery.probeEndpoint(host: "192.168.1.50", saved: saved)!
+        XCTAssertEqual(candidate.absoluteString, "http://192.168.1.50:3000")
+        XCTAssertNil(OwnerConnection.authorize(URLRequest(url: candidate), token: testKey).value(forHTTPHeaderField: "Authorization"))
+        let local = PodDiscovery.probeEndpoint(host: "sleepypod.local", saved: nil)!
+        XCTAssertEqual(local.absoluteString, "http://sleepypod.local:3000")
+    }
     func testPlaintextRemoteEndpointIsRejectedBeforeSaving() {
         XCTAssertThrowsError(try UnifiedRuntime.configure(address: "http://public.invalid", token: testKey, core: true))
     }

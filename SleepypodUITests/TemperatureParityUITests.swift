@@ -95,6 +95,26 @@ final class TemperatureParityUITests: XCTestCase {
         capture(app, "Cards-dial-adjusted")
     }
 
+    /// Rotating or rearranging panes must not select another sleeper or reset their target.
+    func testWorkspacePreservesSideAndTemperatureAcrossRotation() {
+        let originalOrientation = XCUIDevice.shared.orientation
+        defer { XCUIDevice.shared.orientation = originalOrientation }
+        let app = launch(layout: "cards")
+        app.buttons["Right"].tap()
+        let dial = app.descendants(matching: .any).matching(identifier: "Target temperature").firstMatch
+        XCTAssertTrue(dial.waitForExistence(timeout: 5))
+        app.buttons["Increase temperature"].tap()
+        let target = dial.value as? String
+        XCTAssertNotNil(target)
+        for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
+            XCUIDevice.shared.orientation = orientation
+            XCTAssertTrue(app.buttons["Right comfort limit"].waitForExistence(timeout: 5))
+            XCTAssertEqual(dial.value as? String, target)
+            XCTAssertTrue(app.buttons["Increase temperature"].isHittable)
+        }
+        capture(app, "Duo-rotation-preserved-control-state")
+    }
+
     private func capture(_ app: XCUIApplication, _ name: String) {
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = name
