@@ -97,7 +97,7 @@ struct SleepScreen: View {
     private var canCompareWatch: Bool {
         isDemo
             || (health.enabled && (health.preferences.readSleep || health.preferences.readVitals)
-                && metrics.selectedSide == settings.contextSide(selected: profile.defaultSide))
+                && metrics.selectedSide == profile.defaultSide)
     }
     private var canMoveForward: Bool {
         let today = calendar.startOfDay(for: Date())
@@ -249,6 +249,12 @@ struct SleepScreen: View {
                 if metrics.selectedSide != recordingSide {
                     Button("Show current sleeper") { metrics.selectedSide = recordingSide }
                         .buttonStyle(.bordered)
+                }
+                if profile.defaultSide != recordingSide {
+                    NavigationLink("Review Apple Health recording side") { HealthAccessView() }
+                        .font(.footnote)
+                    Text("Apple Health is linked to \(settings.sideName(for: profile.defaultSide)). Review that choice to sync the current recording side.")
+                        .font(.caption).foregroundStyle(Theme.text2)
                 }
             }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.card, in: RoundedRectangle(cornerRadius: 16))
@@ -430,7 +436,7 @@ struct SleepScreen: View {
             }
             Text("Reported bed exits · \(nightRecords.reduce(0) { $0 + max(0, $1.timesExitedBed) })").font(.footnote).foregroundStyle(Theme.text2).padding(
                 .horizontal, 4)
-            if health.hasWriteAuthorization && metrics.selectedSide == settings.contextSide(selected: profile.defaultSide) && !isDemo {
+            if health.hasWriteAuthorization && metrics.selectedSide == profile.defaultSide && !isDemo {
                 if nightRecords.count == 1 { healthReceipt(record) }
                 else {
                     DisclosureGroup("Apple Health sync by recording") {
@@ -677,7 +683,7 @@ struct SleepScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             SettingsRow("Stage model", icon: "cpu", height: 52, titleFont: .subheadline) {
                 RowValue(
-                    metrics.selectedSide == settings.contextSide(selected: profile.defaultSide)
+                    metrics.selectedSide == profile.defaultSide
                         ? stageModels.active?.title ?? "rule-based" : "rule-based", mono: true)
             }
             SettingsRow("Apple Health", icon: "heart", iconColor: Theme.red, height: 52, titleFont: .subheadline) {
@@ -700,7 +706,7 @@ struct SleepScreen: View {
     }
 
     private var syncedNights: Int {
-        guard metrics.selectedSide == settings.contextSide(selected: profile.defaultSide), !isDemo else { return 0 }
+        guard metrics.selectedSide == profile.defaultSide, !isDemo else { return 0 }
         return Set(
             metrics.sleepRecords.filter { health.receipt(podID: settings.podID, record: $0) != nil }
                 .map { SleepCalendar.nightDate(for: $0.enteredBedDate, calendar: calendar) }
@@ -833,7 +839,7 @@ struct SleepScreen: View {
             weekAnalyzer.analyze(
                 vitals: records, movement: metrics.movementRecords,
                 calibrationQuality: calibration?.piezo?.qualityScore ?? 0,
-                model: metrics.selectedSide == settings.contextSide(selected: profile.defaultSide)
+                model: metrics.selectedSide == profile.defaultSide
                     ? stageModels.staging(enteredBed: night.enteredBedDate, leftBed: night.leftBedDate) : nil)
             let covered = NightStageCoverage.epochs(weekAnalyzer.stages, within: NightRecordingSummary(records: [night]).intervals)
             nights.append((night, covered, weekAnalyzer.filterOutliers(vitals: records)))

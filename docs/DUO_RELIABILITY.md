@@ -8,13 +8,13 @@ The native app retains its existing Pod protocol and Keychain enrollment while a
 
 - Explicit enrollment offers `http://sleepypod.local:3000`. Discovery probes stable hostnames without replacing them with a DHCP address.
 - A saved endpoint retains its scheme and port. Discovery never copies a credential to a new IP/origin.
-- The Sleep screen initially selects the active recording side in solo mode and explains where combined readings are stored. Earlier records remain available under their original side.
+- The Sleep screen initially selects the active recording side in solo mode and explains where combined readings are stored. Earlier records remain available under their original side. Apple Health keeps its explicitly linked side; a mismatch with the solo recording side offers a review link, and Watch comparisons remain scoped to that linked side.
 - A network outage still requires the Pod and iPhone to return to the same reachable network. This change does not promise connectivity while either is powered off or isolated.
 
 ## Validation
 
 - 26 focused native unit tests passed: connection enrollment/recovery, origin isolation, and current-sleeper context.
-- Five focused simulator UI tests passed: sleep-record editing and raw files; dial and button behavior; selected side and target preservation across rotation; weekly-alarm editing; and curve creation, day assignment, point editing, run-once, and cancellation. The curve test initially failed to scroll to a preset and passed on a diagnostic rerun; this remains a test-stability limitation.
+- Six focused simulator UI tests passed: linked Health-side selection and demo write isolation; sleep-record editing and raw files; dial and button behavior; selected side and target preservation across rotation; weekly-alarm editing; and curve creation, day assignment, point editing, run-once, and cancellation. The curve test initially failed to scroll to a preset and passed on a diagnostic rerun; this remains a test-stability limitation.
 - Simulator build-for-testing passed on the dedicated iOS 27.3 iPhone Duo simulator.
 - Signed Release archive succeeded for version 0.4.2, build 22, including the Watch app and widget extension.
 - Demo screenshots below cover outer controls, inner landscape controls, inner portrait Sleep/Stage, and the simulator's partial-fold preset. The exact numeric angle of that preset was not exposed by Device Hub; separate physical 45° and 90° checks remain required.
