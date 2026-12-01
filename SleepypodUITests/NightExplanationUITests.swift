@@ -69,7 +69,7 @@ import UIKit
             start.press(forDuration: 0.05, thenDragTo: end)
         }
         capture("Night-unreachable")
-        XCTFail("Could not reach \(element.identifier); element: \(element.frame), app: \(app.frame), hittable: \(element.isHittable)")
+        XCTFail("Could not reach \(element.identifier); exists: \(element.exists), app: \(app.frame)")
     }
     // A centered AX element can still be clipped. Keep both chart edges inside the viewport.
     private func revealChart(_ chart: XCUIElement, _ app: XCUIApplication) {

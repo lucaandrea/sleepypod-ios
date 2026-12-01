@@ -1,4 +1,4 @@
-# Duo connection and layout update — build 22
+# Duo connection and layout update
 
 The native app retains its existing Pod protocol and Keychain enrollment while adopting the system's fold geometry. The outer display shows one scrolling workspace. A fully open inner display separates the night plan from temperature controls, recording context from sleep charts, and the selected schedule overview from its phase controls. Portrait arrangements stack the panes; landscape arrangements place them side by side. Partial folds add a bedside clock to the night-plan pane and keep each pane independently scrollable.
 
@@ -9,6 +9,7 @@ The native app retains its existing Pod protocol and Keychain enrollment while a
 - Explicit enrollment offers `http://sleepypod.local:3000`. Discovery probes stable hostnames without replacing them with a DHCP address.
 - A saved endpoint retains its scheme and port. Discovery never copies a credential to a new IP/origin.
 - The Sleep screen initially selects the active recording side in solo mode and explains where combined readings are stored. Earlier records remain available under their original side. Apple Health keeps its explicitly linked side; a mismatch with the solo recording side offers a review link, and Watch comparisons remain scoped to that linked side.
+- The overnight explanation refreshes its read-only evidence every minute while open, preserving filter and disclosure state. Failed reads and the five-minute freshness boundary still withdraw unavailable evidence.
 - A network outage still requires the Pod and iPhone to return to the same reachable network. This change does not promise connectivity while either is powered off or isolated.
 
 ## Validation
@@ -18,7 +19,10 @@ The native app retains its existing Pod protocol and Keychain enrollment while a
 - Simulator build-for-testing passed on the dedicated iOS 27.3 iPhone Duo simulator.
 - Signed Release archive succeeded for version 0.4.2, build 22, including the Watch app and widget extension.
 - Demo screenshots below cover outer controls, inner landscape controls, inner portrait Sleep/Stage, and the simulator's partial-fold preset. The exact numeric angle of that preset was not exposed by Device Hub; separate physical 45° and 90° checks remain required.
-- Development export and code-signature verification passed, including the Watch app and widget extension. Physical installation and launch passed on an iPhone Duo running iOS 27.3, replacing an existing build without uninstalling it. Local-network enrollment/recovery, widget interaction, and VoiceOver acceptance remain pending.
+- Development export and code-signature verification passed for build 22, including the Watch app and widget extension. Physical installation, launch, and stable-name enrollment passed on an iPhone Duo running iOS 27.3, preserving the existing installation. App reopening, widget interaction, and VoiceOver acceptance remain pending.
+- A follow-up regression run passed 1,768 unit and transport tests with nine skips on a fresh simulator. The earlier reused demo simulator was unsuitable for this run because its owner-identity state prevented synthetic Health operations. Build-support tests (28), strict SwiftLint, and diff checks passed.
+- All five affected UI scenarios passed after correction: night history at normal and maximum text size, unavailable night evidence, and Tonight review at both text sizes. The maximum-text history scenario remained open through an automatic refresh. A previous run caught timer-tick skew resetting expanded content; the corrected screen uses the current clock. Tonight tests now also locate the Duo system-rail Back button. Build 23 contains this follow-up; the physical installation evidence above is for build 22.
+- Hosted CI exposed a recovery fixture whose authorization dates had expired, a scroll gesture consumed by the temperature dial, and a long reading session exceeding the overnight report's freshness limit. The fixture now has an injected clock; UI scrolling uses the content margin; the report refreshes while visible. UI groups retain every scenario and have a bounded 60-minute execution budget, with screenshots/results preserved without slow system-wide diagnostics.
 
 ## Demo evidence
 

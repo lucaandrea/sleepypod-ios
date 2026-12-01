@@ -42,6 +42,7 @@ import Observation
     private let learningClient: @Sendable (PersonalBedConnection) -> any PersonalLearningTransport
     private let quietClient: @Sendable (PersonalBedConnection) -> any PersonalQuietTransport
     private let experimentClient: @Sendable (PersonalBedConnection) -> any ComfortExperimentTransport
+    private let experimentNow: @MainActor () -> Date
     private let journalClient: @Sendable (PersonalBedConnection) -> any PersonalJournalTransport
     private let maintenanceClient: @Sendable (PersonalBedConnection) -> any ArrangementMaintenanceTransport
     private let reportClient: @MainActor (URL, String, MorningReportScope) throws -> any MorningReportSharingTransport
@@ -66,6 +67,7 @@ import Observation
          learningClient: @escaping @Sendable (PersonalBedConnection) -> any PersonalLearningTransport = { PersonalLearningHTTPClient(connection: $0) },
          journalClient: @escaping @Sendable (PersonalBedConnection) -> any PersonalJournalTransport = { PersonalJournalHTTPClient(connection: $0) },
          experimentClient: @escaping @Sendable (PersonalBedConnection) -> any ComfortExperimentTransport = { ComfortExperimentHTTPClient(account: .personal($0)) },
+         experimentNow: @escaping @MainActor () -> Date = { .now },
          quietClient: @escaping @Sendable (PersonalBedConnection) -> any PersonalQuietTransport = { PersonalQuietHTTPClient(connection: $0) },
          maintenanceClient: @escaping @Sendable (PersonalBedConnection) -> any ArrangementMaintenanceTransport = { ArrangementMaintenanceHTTPClient(connection: $0) },
          reportClient: @escaping @MainActor (URL, String, MorningReportScope) throws -> any MorningReportSharingTransport = {
@@ -80,7 +82,7 @@ import Observation
         self.reportSnapshots = reportSnapshots
         self.vault = vault; self.defaults = defaults; self.client = client; self.personalClient = personalClient; self.routineClient = routineClient
         self.arrangementClient = arrangementClient; self.historyClient = historyClient; self.maintenanceClient = maintenanceClient
-        self.experimentClient = experimentClient
+        self.experimentClient = experimentClient; self.experimentNow = experimentNow
         self.reportClient = reportClient
         self.learningClient = learningClient; self.journalClient = journalClient; self.quietClient = quietClient
         self.capability = capability; self.ownerEndpoint = ownerEndpoint; self.ownerKey = ownerKey; self.secret = secret
@@ -889,7 +891,7 @@ import Observation
             self.clearVisible()
             do { try self.forget(record.id); self.error = HouseholdFailure.authentication.localizedDescription }
             catch { self.error = HouseholdFailure.storage.localizedDescription }
-        })
+        }, now: experimentNow)
     }
     private func configureJournal(record: HouseholdConnectionRecord, session: HouseholdSession) {
         if let journal, !journal.isInvalidated, journal.connection.id == record.id, journal.connection.session == session { return }
