@@ -97,7 +97,7 @@ struct SleepScreen: View {
     private var canCompareWatch: Bool {
         isDemo
             || (health.enabled && (health.preferences.readSleep || health.preferences.readVitals)
-                && metrics.selectedSide == profile.defaultSide)
+                && metrics.selectedSide == settings.contextSide(selected: profile.defaultSide))
     }
     private var canMoveForward: Bool {
         let today = calendar.startOfDay(for: Date())
@@ -177,7 +177,6 @@ struct SleepScreen: View {
                     records: weekNights.flatMap(\.records), side: metrics.selectedSide,
                     fetch: APIBackend.current.createClient().getSleepStages)
             }
-            .refreshable { await reload() }
     }
 
     private func openSleep(_ request: SleepNavigationRequest) {
@@ -431,7 +430,7 @@ struct SleepScreen: View {
             }
             Text("Reported bed exits · \(nightRecords.reduce(0) { $0 + max(0, $1.timesExitedBed) })").font(.footnote).foregroundStyle(Theme.text2).padding(
                 .horizontal, 4)
-            if health.hasWriteAuthorization && metrics.selectedSide == profile.defaultSide && !isDemo {
+            if health.hasWriteAuthorization && metrics.selectedSide == settings.contextSide(selected: profile.defaultSide) && !isDemo {
                 if nightRecords.count == 1 { healthReceipt(record) }
                 else {
                     DisclosureGroup("Apple Health sync by recording") {
@@ -678,7 +677,7 @@ struct SleepScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             SettingsRow("Stage model", icon: "cpu", height: 52, titleFont: .subheadline) {
                 RowValue(
-                    metrics.selectedSide == profile.defaultSide
+                    metrics.selectedSide == settings.contextSide(selected: profile.defaultSide)
                         ? stageModels.active?.title ?? "rule-based" : "rule-based", mono: true)
             }
             SettingsRow("Apple Health", icon: "heart", iconColor: Theme.red, height: 52, titleFont: .subheadline) {
@@ -701,7 +700,7 @@ struct SleepScreen: View {
     }
 
     private var syncedNights: Int {
-        guard metrics.selectedSide == profile.defaultSide, !isDemo else { return 0 }
+        guard metrics.selectedSide == settings.contextSide(selected: profile.defaultSide), !isDemo else { return 0 }
         return Set(
             metrics.sleepRecords.filter { health.receipt(podID: settings.podID, record: $0) != nil }
                 .map { SleepCalendar.nightDate(for: $0.enteredBedDate, calendar: calendar) }
@@ -834,7 +833,7 @@ struct SleepScreen: View {
             weekAnalyzer.analyze(
                 vitals: records, movement: metrics.movementRecords,
                 calibrationQuality: calibration?.piezo?.qualityScore ?? 0,
-                model: metrics.selectedSide == profile.defaultSide
+                model: metrics.selectedSide == settings.contextSide(selected: profile.defaultSide)
                     ? stageModels.staging(enteredBed: night.enteredBedDate, leftBed: night.leftBedDate) : nil)
             let covered = NightStageCoverage.epochs(weekAnalyzer.stages, within: NightRecordingSummary(records: [night]).intervals)
             nights.append((night, covered, weekAnalyzer.filterOutliers(vitals: records)))

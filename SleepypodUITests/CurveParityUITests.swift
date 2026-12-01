@@ -24,6 +24,11 @@ final class CurveParityUITests: XCTestCase {
             let upward = !element.exists || element.frame.midY > viewport.midY
             scroll.coordinate(withNormalizedOffset: .init(dx: 0.02, dy: upward ? 0.78 : 0.30)).press(forDuration: 0.05, thenDragTo: scroll.coordinate(withNormalizedOffset: .init(dx: 0.02, dy: upward ? 0.30 : 0.78)))
         }
+        capture(app, "Curve-reveal-failure")
+        let diagnostic = XCTAttachment(string: "Scroll: \(scroll.frame), target: \(element.frame), app: \(app.frame)\n" + app.debugDescription)
+        diagnostic.name = "Curve-reveal-hierarchy"
+        diagnostic.lifetime = .keepAlways
+        add(diagnostic)
         XCTFail("Could not reveal \(element.identifier)")
     }
     private func capture(_ app: XCUIApplication, _ name: String) {

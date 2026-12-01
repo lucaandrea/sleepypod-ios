@@ -22,6 +22,8 @@ struct DuoWorkspaceLayout<Controls: View, Context: View>: View {
     }
 
     var body: some View {
+        // Xcode 27.2 supplies these Duo APIs; older SDK builds retain the complete compact UI.
+        #if compiler(>=6.4.2)
         if #available(iOS 27.1, *) {
             GeometryReader { geometry in
                 let divided = !geometry.reservedRegions(kind: .division).isEmpty
@@ -44,6 +46,9 @@ struct DuoWorkspaceLayout<Controls: View, Context: View>: View {
         } else {
             compact
         }
+        #else
+        compact
+        #endif
     }
 
     private var compact: some View {

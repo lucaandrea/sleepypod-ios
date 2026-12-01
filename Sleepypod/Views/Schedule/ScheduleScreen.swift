@@ -22,21 +22,9 @@ struct ScheduleScreen: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            DuoWorkspaceLayout(compactContextFirst: true, showsBedsideClock: false) {
                 VStack(spacing: 16) {
-                    DaySelectorView().padding(.horizontal, 4)
-                    if bedroom.workspace?.status?.config.sources.isEmpty == false { BedroomDevicesCard(compact: true) }
-                    if APIBackend.current != .freeSleep {
-                        CalendarScheduleControls()
-                        NavigationLink { NativeCurveLibraryScreen() } label: {
-                            SettingsRow("Curves", icon: "waveform.path", chevron: true) { RowValue("View all") }
-                        }.buttonStyle(.plain).cardStyle(vertical: 0, horizontal: 0)
-                        NavigationLink { BedtimeRoutinesDestination(side: schedule.selectedSide.primarySide) } label: {
-                            SettingsRow("Bedtime routines", icon: "moon.stars", chevron: true)
-                        }.buttonStyle(.plain).cardStyle(vertical: 0, horizontal: 0)
-                    }
                     if let daily {
-                        curveCard(daily)
                         phaseList(daily)
                         GroupedCard {
                             SettingsRow("Schedule active", icon: "power") {
@@ -78,9 +66,23 @@ struct ScheduleScreen: View {
                         Text(error).font(.footnote).foregroundStyle(Theme.amber).frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
+            } context: {
+                VStack(spacing: 16) {
+                    DaySelectorView().padding(.horizontal, 4)
+                    if bedroom.workspace?.status?.config.sources.isEmpty == false { BedroomDevicesCard(compact: true) }
+                    if APIBackend.current != .freeSleep {
+                        CalendarScheduleControls()
+                        NavigationLink { NativeCurveLibraryScreen() } label: {
+                            SettingsRow("Curves", icon: "waveform.path", chevron: true) { RowValue("View all") }
+                        }.buttonStyle(.plain).cardStyle(vertical: 0, horizontal: 0)
+                        NavigationLink { BedtimeRoutinesDestination(side: schedule.selectedSide.primarySide) } label: {
+                            SettingsRow("Bedtime routines", icon: "moon.stars", chevron: true)
+                        }.buttonStyle(.plain).cardStyle(vertical: 0, horizontal: 0)
+                    }
+                    if let daily { curveCard(daily) }
+                }
+            } refresh: {
+                await schedule.fetchSchedules()
             }
             .background(Theme.background)
             .navigationTitle("Schedule")
@@ -132,7 +134,6 @@ struct ScheduleScreen: View {
                 }
             }
             .task { await schedule.fetchSchedules() }
-            .refreshable { await schedule.fetchSchedules() }
         }
     }
 
