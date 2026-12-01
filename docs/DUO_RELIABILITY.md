@@ -18,7 +18,7 @@ The native app retains its existing Pod protocol and Keychain enrollment while a
 - Simulator build-for-testing passed on the dedicated iOS 27.3 iPhone Duo simulator.
 - Signed Release archive succeeded for version 0.4.2, build 22, including the Watch app and widget extension.
 - Demo screenshots below cover outer controls, inner landscape controls, inner portrait Sleep/Stage, and the simulator's partial-fold preset. The exact numeric angle of that preset was not exposed by Device Hub; separate physical 45° and 90° checks remain required.
-- Development export and code-signature verification passed, including the Watch app and widget extension. Physical iPhone installation, local-network recovery, widget interaction, and VoiceOver acceptance remain pending.
+- Development export and code-signature verification passed, including the Watch app and widget extension. Physical installation and launch passed on an iPhone Duo running iOS 27.3, replacing an existing build without uninstalling it. Local-network enrollment/recovery, widget interaction, and VoiceOver acceptance remain pending.
 
 ## Demo evidence
 
