@@ -69,6 +69,19 @@ import XCTest
         owner = ["second"]; XCTAssertNil(model.report(at: now))
         owner = nil; await model.refresh(); XCTAssertNil(model.report(at: now))
     }
+    func testRefreshKeepsAnOpenNightCurrentWithoutExtendingStaleEvidence() async throws {
+        let original = try example()
+        let refreshed = try modified { $0["generatedAt"] = original.generatedAt + 240_000 }
+        let client = NightFixtureClient(report: original)
+        let model = NightExplanationWorkspace(currentOwner: { ["owner"] })
+        let opened = Date(timeIntervalSince1970: original.generatedAt / 1000)
+        model.configure(client: client, side: .left, wakeDate: original.wakeDate)
+        await model.refresh()
+        XCTAssertNil(model.report(at: opened.addingTimeInterval(301)))
+        await client.replace(refreshed); await model.refresh()
+        XCTAssertEqual(model.report(at: opened.addingTimeInterval(301))?.generatedAt, refreshed.generatedAt)
+        XCTAssertNil(model.report(at: opened.addingTimeInterval(540)))
+    }
     func testWrongSideAndWrongDateRepliesCannotBeDisplayed() async throws {
         let report = try example(), now = Date(timeIntervalSince1970: try example().generatedAt / 1000)
         for (side, date) in [(Side.right, report.wakeDate), (.left, "2026-11-09")] {
@@ -111,9 +124,10 @@ import XCTest
     }
 }
 private actor NightFixtureClient: NightExplanationClient {
-    let report: NightExplanation
+    private var report: NightExplanation
     private var failed = false
     init(report: NightExplanation) { self.report = report }
+    func replace(_ report: NightExplanation) { self.report = report }
     func fail() { failed = true }
     func read(side: Side, wakeDate: String) throws -> NightExplanation {
         if failed { throw URLError(.notConnectedToInternet) }; return report

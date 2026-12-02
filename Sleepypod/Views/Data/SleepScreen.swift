@@ -145,7 +145,7 @@ struct SleepScreen: View {
                 metrics.timeZone = settings.timeZone
                 if let request = metrics.sleepNavigation { openSleep(request) }
                 else {
-                    metrics.selectedSide = profile.defaultSide
+                    metrics.selectedSide = settings.contextSide(selected: profile.defaultSide)
                     selectedDate = SleepCalendar.previousNight(calendar: calendar)
                 }
                 await refresh()
@@ -177,7 +177,6 @@ struct SleepScreen: View {
                     records: weekNights.flatMap(\.records), side: metrics.selectedSide,
                     fetch: APIBackend.current.createClient().getSleepStages)
             }
-            .refreshable { await reload() }
     }
 
     private func openSleep(_ request: SleepNavigationRequest) {
@@ -193,7 +192,12 @@ struct SleepScreen: View {
         return SleepCalendar.nightWindow(from: startDay, until: endDay, calendar: calendar)
     }
     private var scrollContent: some View {
-        ScrollView {
+        DuoWorkspaceLayout(compactContextFirst: true, showsBedsideClock: false) {
+            VStack(alignment: .leading, spacing: 12) {
+                periodContent
+                dataFooter
+            }
+        } context: {
             VStack(alignment: .leading, spacing: 12) {
                 subtitle.padding(.horizontal, 4)
                 SegmentedControl(
@@ -218,11 +222,12 @@ struct SleepScreen: View {
                         .background(Theme.card, in: RoundedRectangle(cornerRadius: 16))
                 }.buttonStyle(.plain).accessibilityIdentifier("sleep.personalReports")
                 RecordingReadinessCard()
+                recordingDestination
                 WatchRecordingAssistantLink()
                 LearningJourneyLink()
-                periodContent
-                dataFooter
-            }.padding(.horizontal, 16).padding(.bottom, 24)
+            }
+        } refresh: {
+            await reload()
         }.defaultScrollAnchor(DebugRoute.current == "weektrend" ? .bottom : nil)
             .background(Theme.background).navigationTitle("Sleep").settingsToolbar()
             .toolbar {
@@ -233,6 +238,28 @@ struct SleepScreen: View {
                         !canMoveForward)
                 }
             }
+    }
+    @ViewBuilder private var recordingDestination: some View {
+        if let shownSides = settings.settings?.shownSides, shownSides.count == 1, let recordingSide = shownSides.first {
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Recording for \(settings.sideName(for: recordingSide))", systemImage: "person.crop.circle")
+                    .font(.subheadline.weight(.semibold))
+                Text("With one active sleeper, readings from both sides are saved together here. Earlier records remain on their original side.")
+                    .font(.footnote).foregroundStyle(Theme.text2)
+                if metrics.selectedSide != recordingSide {
+                    Button("Show current sleeper") { metrics.selectedSide = recordingSide }
+                        .buttonStyle(.bordered)
+                }
+                if profile.defaultSide != recordingSide {
+                    NavigationLink("Review Apple Health recording side") { HealthAccessView() }
+                        .font(.footnote)
+                    Text("Apple Health is linked to \(settings.sideName(for: profile.defaultSide)). Review that choice to sync the current recording side.")
+                        .font(.caption).foregroundStyle(Theme.text2)
+                }
+            }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 16))
+                .accessibilityIdentifier("sleep.recordingDestination")
+        }
     }
     @ViewBuilder private var periodContent: some View {
         switch period {

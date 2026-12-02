@@ -40,6 +40,19 @@ import XCTest
         XCTAssertFalse(TonightSummary.isMorning(now: try XCTUnwrap(NextAlarmState.instant("2026-11-01T11:30:00Z")), timeZone: "America/Los_Angeles"))
         XCTAssertTrue(TonightSummary.isMorning(now: try XCTUnwrap(NextAlarmState.instant("2026-11-01T12:30:00Z")), timeZone: "America/Los_Angeles"))
     }
+    func testRecordingContextFollowsSoloSleeperAndPreservesTwoSleeperSelection() async throws {
+        var settings = try await MockClient().getSettings()
+        settings.left.awayMode = false; settings.right.awayMode = false
+        settings.bedMode = "solo-left"
+        XCTAssertEqual(settings.contextSide(selected: .right), .left)
+        settings.bedMode = "solo-right"
+        XCTAssertEqual(settings.contextSide(selected: .left), .right)
+        settings.bedMode = "two"
+        XCTAssertEqual(settings.contextSide(selected: .right), .right)
+        XCTAssertEqual(settings.contextSide(selected: .left), .left)
+        settings.left.awayMode = true
+        XCTAssertEqual(settings.contextSide(selected: .left), .right)
+    }
     func testWakeSummaryRequiresMatchingOccurrenceAndNeverInventsWarmup() throws {
         let page = try XCTUnwrap(NextAlarmExample.load().cases["scheduled"])
         let alarm = try XCTUnwrap(page.alarm), at = try XCTUnwrap(NextAlarmState.instant(alarm.at))

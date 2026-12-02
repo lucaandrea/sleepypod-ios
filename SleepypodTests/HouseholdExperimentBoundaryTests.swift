@@ -7,13 +7,15 @@ import FreeSleepKit
         let session = try ComfortExperimentFixtures.session(), server = try HouseholdTestServer()
         try await server.useSession(session)
         let experiments = try ComfortExperimentTestServer()
-        await experiments.setNow(Int64(Date().timeIntervalSince1970 * 1000))
+        // Keep the recovery scenario inside its fixture's authorization window on every calendar date.
+        let saved: ComfortExperimentDetail = try ComfortExperimentFixtures.value("saved")
+        let now = Date(timeIntervalSince1970: Double(saved.generatedAt) / 1000)
         let record = HouseholdConnectionRecord(id: UUID(), endpoint: try XCTUnwrap(URL(string: "https://comparisons.invalid")),
             deviceSecret: String(repeating: "A", count: 43), identity: session)
         let vault = HouseholdTestVault(); vault.state = .init(connections: [record], selected: record.id)
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "experiment-boundary-\(UUID().uuidString)"))
         defaults.set(true, forKey: PersonalWorkspaceBoundary.preferenceKey)
-        let model = HouseholdWorkspace(vault: vault, defaults: defaults, client: { _ in server }, experimentClient: { _ in experiments },
+        let model = HouseholdWorkspace(vault: vault, defaults: defaults, client: { _ in server }, experimentClient: { _ in experiments }, experimentNow: { now },
             capability: { false }, ownerEndpoint: { nil }, ownerKey: { _ in "" })
         await model.refresh(); XCTAssertNotNil(model.experiments, model.error ?? "Comparison workspace missing")
         return (model, server, experiments, vault)

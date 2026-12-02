@@ -15,7 +15,7 @@ settings:
     INFOPLIST_KEY_UILaunchScreen_Generation: true
     INFOPLIST_KEY_CFBundleDisplayName: sleepypod
     MARKETING_VERSION: "0.4.2"
-    CURRENT_PROJECT_VERSION: 21
+    CURRENT_PROJECT_VERSION: 22
     SWIFT_STRICT_CONCURRENCY: complete
     # Apply to our targets, without overriding third-party package warning policies.
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
@@ -90,7 +90,7 @@ targets:
         INFOPLIST_FILE: Sleepypod/Info.plist
         INFOPLIST_KEY_NSHealthShareUsageDescription: "Compare your sleep history with bed data. You can separately choose workouts, activity and earlier wrist temperature as private context. Cloud sharing requires your explicit consent."
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
-        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: "sleepypod connects to your sleep pod on the local network to control temperature, view sensor data, and track sleep."
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2"

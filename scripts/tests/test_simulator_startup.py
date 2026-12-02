@@ -36,6 +36,16 @@ class StartupClassificationTests(unittest.TestCase):
         summary['testFailures'][0]['failureText'] = 'Timed out while loading Accessibility.'
         self.assertFalse(RUNNER.bootstrap_only(summary, TREE))
 
+    def test_observed_killed_runner_is_eligible_only_before_any_application_test(self):
+        summary = copy.deepcopy(SUMMARY)
+        summary['testFailures'][0]['failureText'] = RUNNER.RUNNER_KILLED_FAILURE
+        self.assertTrue(RUNNER.bootstrap_only(summary, TREE))
+        executed = copy.deepcopy(TREE)
+        executed['testNodes'].append({'nodeType': 'Test Case', 'nodeIdentifier': 'ActualTest', 'result': 'Failed'})
+        self.assertFalse(RUNNER.bootstrap_only(summary, executed))
+        summary['testFailures'][0]['testIdentifierString'] = 'ControlPracticeUITests/testJourney()'
+        self.assertFalse(RUNNER.bootstrap_only(summary, TREE))
+
     def test_any_executed_or_skipped_test_prevents_recovery(self):
         for key in ['passedTests', 'skippedTests', 'expectedFailures']:
             summary = copy.deepcopy(SUMMARY)

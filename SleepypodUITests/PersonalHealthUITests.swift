@@ -1,6 +1,6 @@
 import XCTest
 
-@MainActor final class PersonalHealthUITests: XCTestCase {
+@MainActor final class PersonalHealthUITests: ReadingUITestCase {
     func testConsentImportAndRemoval() { enrollment(large: false) }
     func testLargestTextConsentImportAndRemoval() { enrollment(large: true) }
 
@@ -14,7 +14,8 @@ import XCTest
         source.tap()
         let longName = "Example original sleep history imported from a previous bed"
         let option = app.buttons[longName].firstMatch
-        XCTAssertTrue(option.waitForExistence(timeout: 5)); capture("Source-options-largest"); option.tap()
+        XCTAssertTrue(option.waitForExistence(timeout: 5)); capture("Source-options-largest")
+        selectVisibleMenuOption(option, in: app)
         reveal(source, app)
         XCTAssertEqual(source.value as? String, longName)
         capture("Source-long-largest")
@@ -23,7 +24,7 @@ import XCTest
         capture("Source-long-coverage-largest")
         reveal(source, app); source.tap()
         let watch = app.buttons["Example Watch"].firstMatch
-        XCTAssertTrue(watch.waitForExistence(timeout: 5)); watch.tap()
+        XCTAssertTrue(watch.waitForExistence(timeout: 5)); selectVisibleMenuOption(watch, in: app)
         reveal(coverage, app)
         XCTAssertTrue(coverage.label.contains("3 recorded days from Example Watch"))
         capture("Source-restored-largest"); app.terminate()
@@ -115,16 +116,16 @@ import XCTest
         XCTAssertTrue(app.staticTexts["personalHealth.person"].waitForExistence(timeout: 5))
         return app
     }
-    private func reveal(_ element: XCUIElement, _ app: XCUIApplication) {
-        XCTAssertTrue(element.waitForExistence(timeout: 5))
-        for _ in 0..<18 {
-            let frame = element.frame
-            if frame.minY >= app.frame.minY + 100 && frame.maxY <= app.frame.maxY - 65 && element.isHittable { return }
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.55))
-            let distance = max(-250, min(250, app.frame.minY + 115 - frame.minY))
-            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)))
-        }
-        XCTAssertTrue(element.isHittable)
+    private func reveal(_ element: XCUIElement, _ app: XCUIApplication) { revealReadingElement(element, in: app) }
+    private func selectVisibleMenuOption(_ option: XCUIElement, in app: XCUIApplication) {
+        // At maximum text size a wrapping menu item can exceed the screen height.
+        // Tap its visible portion instead of XCTest's offscreen default midpoint.
+        let frame = option.frame
+        let visible = frame.intersection(app.frame.insetBy(dx: 8, dy: 80))
+        XCTAssertTrue(option.isHittable)
+        XCTAssertGreaterThanOrEqual(visible.height, 44)
+        option.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: visible.midX - frame.minX, dy: visible.midY - frame.minY)).tap()
     }
     private func capture(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())

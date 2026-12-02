@@ -27,10 +27,9 @@ struct TemperatureStageScreen: View {
             let stale = !SensorObservation.fresh(sensor.bedTempUpdatedAt, age: ThermalBedCard.staleSeconds, now: context.date)
             let left = values(for: .left, timeline: timeline, date: previewDate, stale: stale)
             let right = values(for: .right, timeline: timeline, date: previewDate, stale: stale)
-            ScrollView {
+            DuoWorkspaceLayout {
                 VStack(spacing: 18) {
                     TemperatureNoticesView()
-                    TonightOverview()
                     sideLayout {
                         sideLabel(.left, preview: previewDate.map { previewState(.left, timeline: timeline, at: $0) })
                         sideLabel(.right, preview: previewDate.map { previewState(.right, timeline: timeline, at: $0) })
@@ -71,11 +70,15 @@ struct TemperatureStageScreen: View {
                             }
                         }
                     }
+                }
+            } context: {
+                VStack(spacing: 18) {
+                    TonightOverview()
                     timelineCard(timeline, preview: previewDate)
                     if APIBackend.current != .freeSleep { NextAlarmCard(side: settings.contextSide(selected: device.selectedSide.primarySide)) }
                     if APIBackend.current != .freeSleep { TemperatureContextCards(side: settings.contextSide(selected: device.selectedSide.primarySide)) }
-                }.padding(16)
-            }.refreshable { await device.fetchStatus(); await schedules.fetchSchedules() }
+                }
+            } refresh: { await device.fetchStatus(); await schedules.fetchSchedules() }
         }
         .task(id: "\(historyScope)|\(scenePhase)") {
             history.reset()

@@ -115,7 +115,7 @@ jobs:
     name: Everyday checks (${{ matrix.form }}, ${{ matrix.suite }})
     needs: ui-bundle
     runs-on: macos-15-intel
-    timeout-minutes: 75
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       # Three groups per device retain every scenario with fewer runner acquisitions.
@@ -158,7 +158,8 @@ jobs:
         timeout-minutes: 15
         run: xcrun simctl bootstatus "$RECORDING_SIM_ID" -b
       - name: Verify everyday scenarios
-        timeout-minutes: 45
+        # Hosted Intel runs can need over 45 minutes for a complete group.
+        timeout-minutes: 60
         run: bash scripts/verify-everyday-ui.sh test "${{ matrix.suite }}"
       - name: Preserve screenshots and results
         if: always()

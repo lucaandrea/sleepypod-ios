@@ -71,6 +71,12 @@ struct OwnerConnectionView: View {
                                 .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                                 .accessibilityLabel("Pod controller address")
                                 .accessibilityIdentifier("connection.address")
+                            if backend == .sleepypodCore {
+                                Button("Use local Pod name") { address = "http://sleepypod.local:3000" }
+                                    .accessibilityIdentifier("connection.localName")
+                                Text("Use this on your home network after local discovery is set up. The saved name follows address changes; enter the connection key once for this address.")
+                                    .font(.footnote).foregroundStyle(Theme.text2)
+                            }
                         }.padding(16)
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Connection key").font(.subheadline).foregroundStyle(Theme.text2)

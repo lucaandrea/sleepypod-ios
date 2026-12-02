@@ -19,7 +19,9 @@ struct NightExplanationScreen: View {
 
     var body: some View {
         ScrollView {
-            TimelineView(.periodic(from: .now, by: 15)) { context in
+            TimelineView(.periodic(from: .now, by: 15)) { _ in
+                // A response can arrive after the last timeline tick; evaluate it against the current clock.
+                let report = workspace.report(at: .now)
                 VStack(alignment: .leading, spacing: 22) {
                     Text("\(side == .left ? "Left" : "Right") physical zone. Follow requests, reported temperatures and reasons changes were held back. A zone does not identify a sleeper.")
                         .font(.subheadline).foregroundStyle(Theme.text2)
@@ -28,13 +30,13 @@ struct NightExplanationScreen: View {
                         .environment(\.timeZone, timeZone).accessibilityIdentifier("night.date")
                     Button("Refresh night", systemImage: "arrow.clockwise") { reload += 1 }
                         .frame(minHeight: 44).disabled(workspace.loading).accessibilityIdentifier("night.refresh")
-                    if workspace.loading {
+                    if workspace.loading && report == nil {
                         HStack(alignment: .top) {
                             ProgressView().accessibilityHidden(true)
                             Text("Reading the selected night…").font(.subheadline)
                         }.accessibilityIdentifier("night.loading")
                     }
-                    if !PersonalWorkspaceBoundary.isActive, let report = workspace.report(at: context.date) {
+                    if !PersonalWorkspaceBoundary.isActive, let report {
                         NightExplanationContent(report: report)
                     } else if !workspace.loading {
                         Text(workspace.error ?? "Night evidence is unavailable or out of date. Refresh after connecting to the Pod. A started night within the last 30 days is required.")
@@ -53,7 +55,11 @@ struct NightExplanationScreen: View {
                     client = CoreNightExplanationClient(transport: transport)
                 } else { client = nil }
                 workspace.configure(client: client, side: side, wakeDate: wakeDate)
-                await workspace.refresh()
+                // Keep long reading sessions fresh without removing the current filter or disclosure state.
+                repeat {
+                    await workspace.refresh()
+                    do { try await Task.sleep(for: .seconds(60)) } catch { return }
+                } while !Task.isCancelled
             }
             .onDisappear { workspace.invalidate() }
     }
