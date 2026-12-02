@@ -24,6 +24,7 @@ on:
       - 'SleepypodUITests/PersonalOfflineLibraryUITests.swift'
       - 'SleepypodUITests/PersonalHealthUITests.swift'
       - '.github/workflows/offline-library-ui.yml'
+      - 'SleepypodUITests/ReadingUITestCase.swift'
       - 'scripts/run-simulator-ui.py'
       - 'scripts/tests/test_simulator_startup.py'
   workflow_dispatch:

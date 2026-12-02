@@ -1,6 +1,6 @@
 import XCTest
 
-@MainActor final class PersonalOfflineLibraryUITests: XCTestCase {
+@MainActor final class PersonalOfflineLibraryUITests: ReadingUITestCase {
     private func launch(_ mode: String = "saved", large: Bool = false) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -12,22 +12,12 @@ import XCTest
         XCTAssertTrue(app.navigationBars["Saved readings"].waitForExistence(timeout: 5))
         return app
     }
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
-        func visible() -> Bool { element.exists && element.isHittable && element.frame.midY > app.frame.minY + 110 && element.frame.midY < app.frame.maxY - 50 }
-        for _ in 0..<35 {
-            if visible() { break }
-            let upward = !element.exists || element.frame.midY > app.frame.maxY - 50
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: upward ? 0.78 : 0.28))
-                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: upward ? 0.28 : 0.78)))
-        }
-        XCTAssertTrue(visible(), "Unreachable \(element.identifier)")
-        XCTAssertGreaterThanOrEqual(element.frame.minX, app.frame.minX); XCTAssertLessThanOrEqual(element.frame.maxX, app.frame.maxX)
-    }
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) { revealReadingElement(element, in: app) }
     private func capture(_ app: XCUIApplication, _ name: String) {
         // Screen capture avoids XCTest's stale application crop after iPad rotation.
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
     }
-    private func back(_ app: XCUIApplication) { app.navigationBars.buttons.element(boundBy: 0).tap() }
+    private func back(_ app: XCUIApplication) { navigateBack(in: app) }
 
     func testOfflineRecordDetailsAndOperatingWeekHaveNoActuatorControls() {
         let app = launch(); capture(app, "Personal-offline-overview-light")
@@ -76,19 +66,17 @@ import XCTest
     }
     func testDeviceRotationPreservesReadableNavigation() {
         let app = launch()
-        let tablet = app.frame.width > 600
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait; app.terminate() }
-        // iPhone retains its declared portrait layout; iPad supports landscape.
+        // Both iPhone and iPad declare landscape support, including the Duo outer display.
         let orientation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            tablet ? app.frame.width > app.frame.height : app.frame.width < app.frame.height
+            app.frame.width > app.frame.height
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [orientation], timeout: 5), .completed)
         let presence = app.buttons["personalOffline.kind.presence"]; reveal(presence, in: app)
         presence.tap()
         let record = app.buttons["personalOffline.record.10000000-0000-4000-8000-000000000001"]; reveal(record, in: app)
-        let layout = tablet ? "landscape" : "portrait-after-rotation"
-        capture(app, "Personal-offline-\(layout)-recordings")
-        back(app); reveal(presence, in: app); capture(app, "Personal-offline-\(layout)")
+        capture(app, "Personal-offline-landscape-recordings")
+        back(app); reveal(presence, in: app); capture(app, "Personal-offline-landscape")
     }
 }

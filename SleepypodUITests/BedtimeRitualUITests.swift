@@ -1,6 +1,6 @@
 import XCTest
 
-@MainActor final class BedtimeRitualUITests: XCTestCase {
+@MainActor final class BedtimeRitualUITests: ReadingUITestCase {
     func testTonightEntryOpensAndDismissesTheRealSheet() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -27,15 +27,7 @@ import XCTest
         return app
     }
     private func reveal(_ element: XCUIElement, _ app: XCUIApplication, towardTop: Bool = false) {
-        func visible() -> Bool { element.exists && element.isHittable && element.frame.midY > 110 && element.frame.midY < app.frame.maxY - 80 }
-        for _ in 0..<24 {
-            if visible() { break }
-            let upward = element.exists ? element.frame.midY > app.frame.maxY - 80 : !towardTop
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: upward ? 0.77 : 0.30))
-                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: upward ? 0.30 : 0.77)))
-        }
-        XCTAssertTrue(visible(), "Unreachable \(element.identifier)")
-        XCTAssertGreaterThanOrEqual(element.frame.minX, app.frame.minX); XCTAssertLessThanOrEqual(element.frame.maxX, app.frame.maxX)
+        revealReadingElement(element, in: app, initiallyTowardTop: towardTop)
     }
     private func tap(_ name: String, _ app: XCUIApplication) { let button = app.buttons[name]; reveal(button, app); button.tap() }
     private func label(_ name: String, _ text: String, _ app: XCUIApplication, towardTop: Bool = true) {

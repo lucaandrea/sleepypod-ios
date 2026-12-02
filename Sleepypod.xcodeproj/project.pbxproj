@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		115681A708127F538A0B243A /* ReadingUITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B253884C81DA71D426EEC3C /* ReadingUITestCase.swift */; };
 		D00120261201000000000002 /* DuoWorkspaceLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D00120261201000000000001 /* DuoWorkspaceLayout.swift */; };
 		0042404F22A90DDD2BA88861 /* HealthExportSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 705D0117440B2AE8A280EC93 /* HealthExportSource.swift */; };
 		00CE06174BC3CCB7DDC22634 /* system-scheduler-fixture.json in Resources */ = {isa = PBXBuildFile; fileRef = 6F8B29AFD98BCD333E6E7FA1 /* system-scheduler-fixture.json */; };
@@ -1434,6 +1435,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		5B253884C81DA71D426EEC3C /* ReadingUITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingUITestCase.swift; sourceTree = "<group>"; };
 		D00120261201000000000001 /* DuoWorkspaceLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuoWorkspaceLayout.swift; sourceTree = "<group>"; };
 		00032A1688C27E11B0BF64CC /* ScheduleScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleScreen.swift; sourceTree = "<group>"; };
 		0007CE8EA9D4595D34D64E38 /* BiometricBacktestJobs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricBacktestJobs.swift; sourceTree = "<group>"; };
@@ -4308,6 +4310,7 @@
 				0DF8EBA58FC62EEFBFB69C01 /* PredictiveTargetUITests.swift */,
 				7014F4E1B4701E2479CCB961 /* PumpAlertsUITests.swift */,
 				88AEFBB9C1C3384A66AEAB22 /* RecordingReadinessUITests.swift */,
+				5B253884C81DA71D426EEC3C /* ReadingUITestCase.swift */,
 				D34245923F3C2BD0B7AF5589 /* RemoteStageParityUITests.swift */,
 				DE2544D5D04DAE002E865219 /* ReportWebSharingUITests.swift */,
 				4E49937910D17A1E0A29786E /* SensorCalibrationUITests.swift */,
@@ -5122,6 +5125,7 @@
 				D01358E8BA9F5874B6A86D6B /* PredictiveTargetUITests.swift in Sources */,
 				70F6935AA7472596362F556B /* PumpAlertsUITests.swift in Sources */,
 				B115A1C99FF85012507E03AA /* RecordingReadinessUITests.swift in Sources */,
+				115681A708127F538A0B243A /* ReadingUITestCase.swift in Sources */,
 				2413407BCED9FA4B72BA67E5 /* RemoteStageParityUITests.swift in Sources */,
 				6142DEEE0539D76F1503F8A1 /* ReportWebSharingUITests.swift in Sources */,
 				3B23182D2D1CA7F99CB5E2F8 /* SensorCalibrationUITests.swift in Sources */,

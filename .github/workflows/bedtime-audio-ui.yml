@@ -12,6 +12,7 @@ on:
       - 'Sleepypod/Info.plist'
       - 'SleepypodUITests/BedtimeRitualUITests.swift'
       - '.github/workflows/bedtime-audio-ui.yml'
+      - 'SleepypodUITests/ReadingUITestCase.swift'
       - 'scripts/run-simulator-ui.py'
       - 'scripts/tests/test_simulator_startup.py'
       - 'scripts/build-simulator-ui.sh'

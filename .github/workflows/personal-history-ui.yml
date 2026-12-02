@@ -19,6 +19,7 @@ on:
       - 'Integration/Fixtures/personal-journal-v1.json'
       - 'Integration/Fixtures/personal-journal-patterns-v1.json'
       - '.github/workflows/personal-history-ui.yml'
+      - 'SleepypodUITests/ReadingUITestCase.swift'
       - 'scripts/run-simulator-ui.py'
       - 'scripts/tests/test_simulator_startup.py'
       - 'scripts/verify-recordings-ui.sh'
